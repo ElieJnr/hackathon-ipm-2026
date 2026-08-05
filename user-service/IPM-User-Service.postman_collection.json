@@ -1,0 +1,1142 @@
+{
+  "info": {
+    "name": "IPM 2026 — User Service (Groupe 1)",
+    "description": "Collection de demonstration du microservice de gestion des utilisateurs,\ndes cartes de transport et du portefeuille electronique.\n\n## Utilisation\n\nLes dossiers sont dans l'ordre de la demonstration. Lancez simplement les\nrequetes de haut en bas.\n\n**Le jeton JWT est capture automatiquement** apres la connexion : il n'y a\naucun copier-coller a faire. Le numero de carte cree est lui aussi memorise\net reutilise par toutes les requetes suivantes.\n\nChaque requete verifie son code HTTP attendu : l'onglet **Test Results**\naffiche PASS en vert, y compris pour les cas d'erreur volontaires.\n\nPrerequis : le service doit tourner (`docker compose up -d`).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8081",
+      "description": "Adresse du service. Mettre http://localhost:8080 pour passer par l'API Gateway."
+    },
+    {
+      "key": "token",
+      "value": "",
+      "description": "Rempli automatiquement a la connexion."
+    },
+    {
+      "key": "cardNumber",
+      "value": "IPM202600000001",
+      "description": "Rempli automatiquement a la creation d'un utilisateur."
+    },
+    {
+      "key": "demoRef",
+      "value": "DEMO",
+      "description": "Reference d'operation, regeneree a chaque creation d'utilisateur."
+    },
+    {
+      "key": "carteBloquee",
+      "value": "IPM202600000003"
+    },
+    {
+      "key": "carteAutrePassager",
+      "value": "IPM202600000002"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Authentification",
+      "description": "Obtention du jeton JWT. Le jeton est stocke automatiquement.",
+      "item": [
+        {
+          "name": "Se connecter en administrateur",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Point d'entree public. Le jeton retourne est valable 24 heures et il est\naccepte a l'identique par le Transport Service et le Payment Service.\n\nLe script de test enregistre le jeton dans la variable {{token}} : toutes\nles requetes suivantes s'authentifient seules.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@ipm.sn\",\n  \"password\": \"Admin123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Se connecter en administrateur — HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "pm.collectionVariables.set(\"token\", r.token);",
+                  "pm.test(\"Le role est ADMIN\", () => pm.expect(r.user.role).to.eql(\"ADMIN\"));",
+                  "console.log(\"Jeton capture, role \" + r.user.role);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Consulter mon profil",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "me"
+              ]
+            },
+            "description": "Profil de l'utilisateur porte par le jeton. Couvre la fonctionnalite\n« consultation du profil » du cahier des charges."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Consulter mon profil — HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Mot de passe incorrect (401 attendu)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Le message est volontairement identique a celui d'un compte inexistant :\ndistinguer les deux cas permettrait d'enumerer les adresses enregistrees.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@ipm.sn\",\n  \"password\": \"MauvaisMotDePasse\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mot de passe incorrect (401 attendu) — HTTP 401\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Utilisateurs et cartes (etapes 1 et 2)",
+      "description": "Creation d'un utilisateur et generation automatique de sa carte.",
+      "item": [
+        {
+          "name": "Creer un utilisateur + sa carte",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users"
+              ]
+            },
+            "description": "Etapes 1 et 2 du scenario, traitees en un seul appel et dans une seule\ntransaction : un passager ne peut pas exister sans son moyen de paiement.\n\nLe numero de carte genere est memorise dans {{cardNumber}}.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Fatou\",\n  \"lastName\": \"Sarr\",\n  \"email\": \"fatou.sarr.{{$timestamp}}@ipm.sn\",\n  \"phone\": \"+221771234567\",\n  \"password\": \"Passer123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Creer un utilisateur + sa carte — HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const r = pm.response.json();",
+                  "pm.collectionVariables.set(\"cardNumber\", r.card.cardNumber);",
+                  "pm.collectionVariables.set(\"demoRef\", Date.now());",
+                  "pm.collectionVariables.set(\"emailPassager\", r.user.email);",
+                  "pm.test(\"Une carte est generee\", () => pm.expect(r.card.cardNumber).to.be.a(\"string\"));",
+                  "pm.test(\"Le solde initial est nul\", () => pm.expect(Number(r.card.balance)).to.eql(0));",
+                  "console.log(\"Carte generee : \" + r.card.cardNumber);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Lister les utilisateurs",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/users?page=0&size=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": "Liste paginee. Parametres : page (a partir de 0), size, sort."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Lister les utilisateurs — HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Adresse deja utilisee (409 attendu)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users"
+              ]
+            },
+            "description": "L'unicite de l'adresse electronique est garantie par une contrainte en base.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Fatou\",\n  \"lastName\": \"Sarr\",\n  \"email\": \"{{emailPassager}}\",\n  \"password\": \"Passer123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Adresse deja utilisee (409 attendu) — HTTP 409\", () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Donnees invalides (400 attendu)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users"
+              ]
+            },
+            "description": "La reponse liste les champs fautifs dans « errors » : l'API est utilisable\nsans avoir a deviner ce qui ne va pas.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"\",\n  \"lastName\": \"X\",\n  \"email\": \"pas-un-email\",\n  \"password\": \"court\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Donnees invalides (400 attendu) — HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Les champs fautifs sont detailles\", () => pm.expect(pm.response.json().errors).to.be.an(\"object\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Portefeuille — recharge et debit (etapes 3 a 8)",
+      "description": "Le contrat d'integration avec le Payment Service.",
+      "item": [
+        {
+          "name": "Recharger la carte (etape 3)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/cards/{{cardNumber}}/credit",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cards",
+                "{{cardNumber}}",
+                "credit"
+              ]
+            },
+            "description": "Appelee par le Payment Service apres une recharge Wave (simulation).\nLe nouveau solde est renvoye immediatement, ce qui evite un second appel.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 5000,\n  \"reference\": \"WAVE-{{demoRef}}\",\n  \"label\": \"Recharge Wave (simulation)\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Recharger la carte (etape 3) — HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "pm.test(\"Le solde est de 5000\", () => pm.expect(Number(r.newBalance)).to.eql(5000));",
+                  "pm.test(\"Operation appliquee\", () => pm.expect(r.alreadyProcessed).to.be.false);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "REJOUER la meme recharge — idempotence",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/cards/{{cardNumber}}/credit",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cards",
+                "{{cardNumber}}",
+                "credit"
+              ]
+            },
+            "description": "MOMENT FORT DE LA DEMONSTRATION.\n\nRequete strictement identique a la precedente. Le reseau du bus peut couper\net le Payment Service rejouer son appel : le solde ne doit pas etre credite\ndeux fois.\n\nLe solde reste a 5000 et alreadyProcessed passe a true, grace a la contrainte\nd'unicite sur la reference.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 5000,\n  \"reference\": \"WAVE-{{demoRef}}\",\n  \"label\": \"Recharge Wave (simulation)\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"REJOUER la meme recharge — idempotence — HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "pm.test(\"Le solde n'a PAS double\", () => pm.expect(Number(r.newBalance)).to.eql(5000));",
+                  "pm.test(\"Rejeu detecte\", () => pm.expect(r.alreadyProcessed).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Debiter un trajet (etapes 7 et 8)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/cards/{{cardNumber}}/debit",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cards",
+                "{{cardNumber}}",
+                "debit"
+              ]
+            },
+            "description": "Appelee par le Payment Service quand le Transport Service valide un passager.\n\nVerifications successives : la carte existe, elle est active, le solde suffit.\nUn verrou est pose sur la ligne pendant l'operation : deux validations\nsimultanees sur la meme carte sont traitees l'une apres l'autre.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 2000,\n  \"reference\": \"TRIP-{{demoRef}}\",\n  \"label\": \"Trajet ligne 1 - Dakar / Guediawaye\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Debiter un trajet (etapes 7 et 8) — HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "pm.test(\"Le solde est de 3000\", () => pm.expect(Number(r.newBalance)).to.eql(3000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Consulter la carte et son solde",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/cards/{{cardNumber}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cards",
+                "{{cardNumber}}"
+              ]
+            },
+            "description": "Un administrateur voit toutes les cartes, un passager uniquement les siennes."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Consulter la carte et son solde — HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Historique de la carte (etape 9)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/cards/{{cardNumber}}/transactions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cards",
+                "{{cardNumber}}",
+                "transactions"
+              ]
+            },
+            "description": "Recharges et debits, du plus recent au plus ancien. Chaque ligne conserve le\nsolde apres l'operation, ce qui rend l'historique auditable."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Historique de la carte (etape 9) — HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Deux mouvements enregistres\", () => pm.expect(pm.response.json().totalElements).to.eql(2));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4. Les cas d'erreur — a montrer au jury",
+      "description": "Chaque code HTTP correspond a une decision precise du Transport Service.",
+      "item": [
+        {
+          "name": "Solde insuffisant (402)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/cards/{{cardNumber}}/debit",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cards",
+                "{{cardNumber}}",
+                "debit"
+              ]
+            },
+            "description": "Le Transport Service doit refuser le passager.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 999999,\n  \"reference\": \"TRIP-SOLDE-{{$timestamp}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Solde insuffisant (402) — HTTP 402\", () => pm.response.to.have.status(402));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Carte inconnue (404)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/cards/IPM000000000000/debit",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cards",
+                "IPM000000000000",
+                "debit"
+              ]
+            },
+            "description": "Numero de carte non reconnu : le passager est refuse.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 100,\n  \"reference\": \"TRIP-INCONNUE-{{$timestamp}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Carte inconnue (404) — HTTP 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Carte bloquee (409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/cards/{{carteBloquee}}/debit",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cards",
+                "{{carteBloquee}}",
+                "debit"
+              ]
+            },
+            "description": "Carte perdue, volee ou signalee en fraude. Elle est presente volontairement\ndans le jeu de donnees pour pouvoir demontrer ce cas.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 100,\n  \"reference\": \"TRIP-BLOQUEE-{{$timestamp}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Carte bloquee (409) — HTTP 409\", () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Bloquer une carte",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/cards/{{cardNumber}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cards",
+                "{{cardNumber}}",
+                "status"
+              ]
+            },
+            "description": "Blocage administratif d'une carte.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"BLOCKED\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Bloquer une carte — HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Debloquer la carte",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/cards/{{cardNumber}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cards",
+                "{{cardNumber}}",
+                "status"
+              ]
+            },
+            "description": "Retour a l'etat normal.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"ACTIVE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Debloquer la carte — HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "5. Securite — cloisonnement des passagers",
+      "description": "Le controle porte sur le role ET sur la propriete de la donnee.",
+      "item": [
+        {
+          "name": "Se connecter en passager",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Bascule sur un compte passager. Le jeton remplace celui de l'administrateur.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"moussa.diop@ipm.sn\",\n  \"password\": \"Passer123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Se connecter en passager — HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set(\"token\", pm.response.json().token);",
+                  "console.log(\"Connecte en PASSENGER\");"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Le passager voit sa propre carte (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/cards/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cards",
+                "me"
+              ]
+            },
+            "description": "Un passager accede sans restriction a ses propres cartes."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Le passager voit sa propre carte (200) — HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Administration refusee au passager (403)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users"
+              ]
+            },
+            "description": "Controle par role, via @PreAuthorize."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Administration refusee au passager (403) — HTTP 403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Carte d'un autre passager refusee (403)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/cards/{{carteAutrePassager}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cards",
+                "{{carteAutrePassager}}"
+              ]
+            },
+            "description": "Controle par propriete de la donnee : le proprietaire de la carte est compare\na l'identifiant porte par le jeton."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Carte d'un autre passager refusee (403) — HTTP 403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Debit refuse au passager (403)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/cards/{{cardNumber}}/debit",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cards",
+                "{{cardNumber}}",
+                "debit"
+              ]
+            },
+            "description": "Seuls les comptes de service peuvent debiter une carte.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 10,\n  \"reference\": \"TENTATIVE-{{$timestamp}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Debit refuse au passager (403) — HTTP 403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Sans jeton (401)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users"
+              ]
+            },
+            "description": "Aucune ressource protegee n'est accessible sans jeton.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Sans jeton (401) — HTTP 401\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Revenir en administrateur",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "A lancer pour retrouver les droits d'administration.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@ipm.sn\",\n  \"password\": \"Admin123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Revenir en administrateur — HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set(\"token\", pm.response.json().token);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "6. Tableau de bord (bonus)",
+      "item": [
+        {
+          "name": "Indicateurs de la plateforme",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/stats",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "stats"
+              ]
+            },
+            "description": "Fonctionnalite bonus : nombre d'utilisateurs et de cartes, encours total du\nportefeuille, montants recharges et debites.\n\nNecessite d'etre connecte en administrateur."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Indicateurs de la plateforme — HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Sonde de disponibilite",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/actuator/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "actuator",
+                "health"
+              ]
+            },
+            "description": "Utilisee par le healthcheck Docker. Accessible sans jeton.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Sonde de disponibilite — HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

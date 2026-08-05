@@ -123,6 +123,7 @@ ipm-transport/
 └── user-service/
     ├── Dockerfile
     ├── tests-api.sh                31 tests d'API en ligne de commande
+    ├── IPM-User-Service.postman_collection.json   26 requêtes prêtes à l'emploi
     └── src/
         ├── main/java/sn/ipm/userservice/
         │   ├── domain/             Entités JPA
@@ -161,6 +162,23 @@ cd user-service
 
 # 31 tests d'API contre le service démarré
 ./tests-api.sh
+```
+
+### Collection Postman
+
+`user-service/IPM-User-Service.postman_collection.json` — 26 requêtes réparties en
+6 dossiers, dans l'ordre du scénario du cahier des charges.
+
+Dans Postman : **Import** → glisser le fichier. Aucun environnement à configurer.
+
+Le jeton JWT est capturé automatiquement à la connexion et le numéro de carte créé est
+mémorisé : il n'y a aucun copier-coller à faire. Chaque requête vérifie son code HTTP
+attendu, y compris les cas d'erreur volontaires (402, 404, 409).
+
+La collection est exécutable sans interface graphique :
+
+```bash
+npx newman run user-service/IPM-User-Service.postman_collection.json
 ```
 
 ---

@@ -5,6 +5,39 @@ ce que vous dites, et ce qu'il faut montrer à l'écran.
 
 ---
 
+## Avec quoi démontrer : Postman **et** Swagger
+
+Les deux, mais pour des raisons différentes — et dans cet ordre :
+
+| Outil | Rôle | Durée |
+|---|---|---|
+| **Swagger** | Montrer que la documentation des API existe : c'est un **livrable noté**. On l'ouvre, on fait défiler les 11 routes, on n'y exécute rien. | 30 secondes |
+| **Postman** | Dérouler toute la démonstration. Les requêtes sont pré-remplies et le jeton est capturé automatiquement : **aucun copier-coller**, donc aucune faute de frappe possible devant le jury. | le reste |
+
+### Importer la collection (une seule fois)
+
+`user-service/IPM-User-Service.postman_collection.json`
+
+Dans Postman : **Import** → glisser le fichier → **Import**. C'est tout, il n'y a pas
+d'environnement à configurer, les variables sont dans la collection.
+
+### Comment elle fonctionne
+
+- Les 6 dossiers sont **dans l'ordre exact de la démonstration** : il suffit de
+  descendre.
+- « Se connecter en administrateur » enregistre le jeton dans `{{token}}` ; toutes les
+  requêtes suivantes s'authentifient seules.
+- « Créer un utilisateur » mémorise le numéro de carte dans `{{cardNumber}}` : vous
+  n'avez **jamais** à recopier un numéro de carte.
+- Chaque requête vérifie son code HTTP attendu. L'onglet **Test Results** affiche
+  `PASS` en vert — y compris sur les erreurs volontaires (402, 404, 409). C'est très
+  parlant devant un jury : même les cas d'échec sont testés.
+
+> Si Postman ne démarre pas le jour J, le plan de secours reste `./tests-api.sh`, qui
+> déroule le même scénario en 20 secondes dans un terminal.
+
+---
+
 ## Avant d'entrer dans la salle — 10 minutes avant
 
 ```bash
