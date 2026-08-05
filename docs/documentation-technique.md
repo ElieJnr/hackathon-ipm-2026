@@ -299,7 +299,7 @@ Chaque service possède son schéma et **n'accède jamais aux tables des autres*
 | Configuration d'intégration divisée par trois | Un service ne peut pas changer de moteur de base indépendamment |
 
 **Réponse au jury** : « Le principe *database per service* vise à empêcher le couplage
-par la donnée. Ce que nous garantissons ici, c'est la propriété exclusive : chaque
+par la donnée. Ce que je garantis ici, c'est la propriété exclusive : chaque
 service ne lit et n'écrit que son schéma, et aucune requête ne traverse les schémas. Le
 passage à trois bases distinctes se ferait en changeant une URL de connexion par
 service, sans toucher au code. Sur un hackathon, la complexité d'exploitation

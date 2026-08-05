@@ -3,8 +3,8 @@
 Classées par thème. Les questions marquées 🔥 sont **les plus probables** ; celles
 marquées ⚠️ sont **les plus piégeuses**.
 
-> Règle générale : répondez en trois temps — *ce que nous avons fait*, *pourquoi*,
-> *ce que nous aurions fait avec plus de temps*. Assumer une limite vaut mieux que
+> Règle générale : répondez en trois temps — *ce que j'ai fait*, *pourquoi*,
+> *ce que j'aurais fait avec plus de temps*. Assumer une limite vaut mieux que
 > l'improvisation.
 
 ---
@@ -13,12 +13,12 @@ marquées ⚠️ sont **les plus piégeuses**.
 
 ### 🔥 « Pourquoi une seule base de données ? Ce n'est pas contraire aux microservices ? »
 
-> « Nous avons une base et **trois schémas séparés**, un par service. Chaque service ne
+> « J'ai une base et **trois schémas séparés**, un par service. Chaque service ne
 > lit et n'écrit que son schéma ; aucune requête ne traverse les schémas, les échanges
 > passent uniquement par les API REST.
 >
 > Le principe *database per service* vise à empêcher le couplage par la donnée. Cette
-> garantie-là, nous l'avons : la propriété est exclusive. Ce que nous n'avons pas, c'est
+> garantie-là, je l'ai : la propriété est exclusive. Ce que je n'ai pas, c'est
 > l'isolation physique — une panne de la base affecte les trois services.
 >
 > Passer à trois bases se ferait en changeant une URL de connexion par service, sans
@@ -27,7 +27,7 @@ marquées ⚠️ sont **les plus piégeuses**.
 
 ### ⚠️ « Où sont Eureka, la gateway, le circuit breaker ? Ce ne sont pas de vrais microservices. »
 
-> « Nous avons écarté ces briques volontairement, pas par méconnaissance.
+> « J'ai écarté ces briques volontairement, pas par méconnaissance.
 >
 > Un annuaire de services comme Eureka résout un problème d'adresses **dynamiques** :
 > instances qui apparaissent et disparaissent, mise à l'échelle automatique. Ici, il y a
@@ -38,8 +38,8 @@ marquées ⚠️ sont **les plus piégeuses**.
 > Service **n'appelle aucun autre microservice** — la dépendance est à sens unique. Il
 > n'a aucune panne distante à absorber.
 >
-> Notre critère a été constant : n'ajouter un composant que s'il résout un problème que
-> nous avons réellement. »
+> Mon critère a été constant : n'ajouter un composant que s'il résout un problème que
+> j'ai réellement. »
 
 ### « Pourquoi pas Kafka ou RabbitMQ entre les services ? »
 
@@ -52,12 +52,13 @@ marquées ⚠️ sont **les plus piégeuses**.
 
 ### « Et si votre service tombe ? Toute la plateforme s'arrête ? »
 
-> « Pour les paiements, oui : aucun débit n'est possible sans nous, puisque nous
-> détenons le solde. C'est le prix d'une source de vérité unique, et nous l'assumons —
+> « Pour les paiements, oui : aucun débit n'est possible sans mon service,
+> puisque c'est lui qui détient le solde. C'est le prix d'une source de vérité unique,
+> et je l'assume —
 > l'alternative, un solde dupliqué, provoquerait des incohérences bien plus graves.
 >
 > En revanche, l'**authentification continue de fonctionner** : les deux autres services
-> valident les jetons localement avec le secret partagé, sans nous appeler. Un utilisateur
+> valident les jetons localement avec le secret partagé, sans m'appeler. Un utilisateur
 > déjà connecté peut donc continuer à consulter les lignes et les horaires.
 >
 > Le service étant sans session, on peut en démarrer plusieurs instances derrière un
@@ -73,9 +74,9 @@ marquées ⚠️ sont **les plus piégeuses**.
 > la signature localement, avec ce secret. Aucun appel réseau, donc aucune dépendance à
 > l'exécution pour l'authentification.
 >
-> Nous avons figé le format du jeton dès le premier jour avec les deux autres groupes :
+> J'ai figé le format du jeton dès le premier jour avec les deux autres groupes :
 > `sub` porte l'identifiant, plus les claims `email` et `role`, un émetteur `ipm-2026` et
-> une expiration à 24 heures. Ce contrat est écrit dans notre documentation d'API. »
+> une expiration à 24 heures. Ce contrat est écrit dans ma documentation d'API. »
 
 ### ⚠️ « Un secret partagé, c'est une faiblesse. Pourquoi pas RSA ? »
 
@@ -85,15 +86,15 @@ marquées ⚠️ sont **les plus piégeuses**.
 >
 > La réponse propre est RS256 : le User Service signe avec une clé privée, les deux
 > autres vérifient avec la clé publique. Ils ne peuvent alors plus forger de jeton.
-> C'est un changement d'une dizaine de lignes chez nous, plus la publication d'un
+> C'est un changement d'une dizaine de lignes dans mon service, plus la publication d'un
 > endpoint JWKS.
 >
-> Nous ne l'avons pas fait parce que cela imposait aux deux autres groupes de modifier
+> Je ne l'ai pas fait parce que cela imposait aux deux autres groupes de modifier
 > leur code de vérification en cours de projet. En production, ce serait RS256. »
 
 ### ⚠️ « Que se passe-t-il si un jeton est volé ? »
 
-> « Il reste valable jusqu'à son expiration, au maximum 24 heures. Nous n'avons pas de
+> « Il reste valable jusqu'à son expiration, au maximum 24 heures. Je n'ai pas de
 > liste de révocation.
 >
 > C'est la contrepartie directe du choix « sans session » : révoquer immédiatement un
@@ -110,17 +111,17 @@ marquées ⚠️ sont **les plus piégeuses**.
 > « Avec **BCrypt**, l'implémentation de Spring Security. C'est un algorithme
 > volontairement lent, avec un sel aléatoire par mot de passe, conçu pour résister à la
 > force brute. Aucun mot de passe n'est stocké en clair ni écrit dans les journaux, et
-> notre DTO de sortie n'expose jamais le champ. »
+> mon DTO de sortie n'expose jamais le champ. »
 
 ### « Pourquoi le même message d'erreur pour un compte inconnu et un mot de passe faux ? »
 
-> « C'est délibéré. Si nous répondions « ce compte n'existe pas », l'API permettrait de
+> « C'est délibéré. Si je répondais « ce compte n'existe pas », l'API permettrait de
 > **découvrir quelles adresses sont enregistrées** sur la plateforme, en les essayant
-> une par une. Nous renvoyons donc exactement le même message dans les deux cas. »
+> une par une. Je renvoie donc exactement le même message dans les deux cas. »
 
 ### « Un passager peut-il consulter la carte d'un autre ? »
 
-> « Non, et nous le testons. Le contrôle ne porte pas seulement sur le rôle mais sur la
+> « Non, et je le teste. Le contrôle ne porte pas seulement sur le rôle mais sur la
 > **propriété de la donnée** : `CardService.verifierAcces()` compare le propriétaire de
 > la carte à l'identifiant porté par le jeton. Un administrateur accède à tout, un
 > passager uniquement à ses propres cartes. C'est démontré en direct. »
@@ -131,20 +132,20 @@ marquées ⚠️ sont **les plus piégeuses**.
 
 ### 🔥 « Qui détient le solde ? Le Groupe 3 ne le stocke-t-il pas aussi ? »
 
-> « C'est la question que nous avons tranchée en premier, parce que c'est la principale
+> « C'est la question que j'ai tranchée en premier, parce que c'est la principale
 > ambiguïté du cahier des charges : le portefeuille est attribué au Groupe 1, les
 > paiements au Groupe 3.
 >
-> La règle : **le solde vit chez nous, et nulle part ailleurs.** Le Payment Service
+> La règle : **le solde vit dans mon service, et nulle part ailleurs.** Le Payment Service
 > orchestre les paiements et conserve l'historique métier des transactions, mais il
-> n'écrit jamais un solde — il appelle nos API de crédit et de débit.
+> n'écrit jamais un solde — il appelle mes API de crédit et de débit.
 >
 > Si les deux services stockaient un solde, il faudrait les synchroniser, et ils
 > divergeraient au premier incident réseau. »
 
 ### 🔥 « Que se passe-t-il si deux bus valident la même carte en même temps ? »
 
-> « Nous posons un **verrou d'écriture sur la ligne** de la carte, un `SELECT … FOR
+> « Je pose un **verrou d'écriture sur la ligne** de la carte, un `SELECT … FOR
 > UPDATE`, au début de l'opération. La seconde transaction attend la fin de la première ;
 > elle lit donc le solde déjà mis à jour.
 >
@@ -159,21 +160,21 @@ marquées ⚠️ sont **les plus piégeuses**.
 
 > « Deux cas de figure.
 >
-> Si la coupure survient **avant** que notre réponse n'arrive au Payment Service, il
+> Si la coupure survient **avant** que ma réponse n'arrive au Payment Service, il
 > rejoue son appel. Grâce à l'idempotence — la référence de l'opération est unique en
 > base — le second appel ne débite pas une seconde fois : il retourne le résultat du
 > premier avec `alreadyProcessed: true`.
 >
-> Si la coupure survient **après** notre débit mais avant l'enregistrement du trajet côté
+> Si la coupure survient **après** mon débit mais avant l'enregistrement du trajet côté
 > Transport Service, le passager est débité sans trajet enregistré. C'est une limite que
-> nous assumons : le traitement propre serait une compensation — un remboursement
+> j'assume : le traitement propre serait une compensation — un remboursement
 > automatique déclenché par le Payment Service, qui est d'ailleurs listé dans ses
 > fonctionnalités bonus. »
 
 ### « Pourquoi ne pas avoir utilisé une transaction distribuée ou un saga ? »
 
 > « Un saga résout la cohérence entre plusieurs services qui écrivent chacun leur base.
-> Ici, **une seule écriture compte** : le débit du solde, chez nous, dans une transaction
+> Ici, **une seule écriture compte** : le débit du solde, dans mon service, dans une transaction
 > locale ACID. Le Transport Service enregistre un trajet, mais cette écriture n'a pas
 > besoin d'être atomique avec la nôtre.
 >
@@ -185,7 +186,7 @@ marquées ⚠️ sont **les plus piégeuses**.
 
 > « C'est une duplication assumée, pour l'**auditabilité**. On peut relire toute la vie
 > d'une carte et vérifier ligne par ligne que les montants s'enchaînent correctement. Si
-> nous ne stockions que le montant, il faudrait recalculer le solde depuis l'origine à
+> je ne stockais que le montant, il faudrait recalculer le solde depuis l'origine à
 > chaque contrôle, et toute erreur passée deviendrait invisible. Sur des données
 > financières, la traçabilité prime sur la normalisation stricte. »
 
@@ -217,20 +218,20 @@ marquées ⚠️ sont **les plus piégeuses**.
 
 > « Trois raisons. D'abord, les scripts SQL sont un livrable exigé : avec Flyway, les
 > scripts livrés sont **exactement** ceux qui s'exécutent, il ne peut pas y avoir de
-> décalage entre la documentation et la réalité. Ensuite, nous maîtrisons les contraintes
-> et les index, ce qu'Hibernate ne génère pas correctement. Enfin, nous tournons en
+> décalage entre la documentation et la réalité. Ensuite, je maîtrise les contraintes
+> et les index, ce qu'Hibernate ne génère pas correctement. Enfin, je tourne en
 > `ddl-auto: validate` : si une entité Java diverge du schéma SQL, **le service refuse de
 > démarrer**. C'est vérifié par un test automatisé. »
 
 ### « Pourquoi pas d'architecture hexagonale, pas d'interfaces de service ? »
 
 > « Une interface à implémentation unique n'apporte rien : elle ajoute un fichier et une
-> indirection sans découpler quoi que ce soit. Nous en aurions créé une s'il y avait eu
+> indirection sans découpler quoi que ce soit. J'en aurais créé une s'il y avait eu
 > deux implémentations, ou un besoin réel de substitution en test — avec `@SpringBootTest`
-> et MockMvc, nous testons le service réel.
+> et MockMvc, je teste le service réel.
 >
 > Même logique pour l'architecture hexagonale : elle protège le domaine des changements
-> d'infrastructure. Notre domaine tient en trois entités et ne changera pas
+> d'infrastructure. Mon domaine tient en trois entités et ne changera pas
 > d'infrastructure. »
 
 ### « Pourquoi Lombok ? »
@@ -246,9 +247,9 @@ marquées ⚠️ sont **les plus piégeuses**.
 ### 🔥 « Le paiement Wave, c'est une vraie intégration ? »
 
 > « Non, et c'est le cahier des charges lui-même qui parle d'une **simulation**. Aucune
-> passerelle réelle n'est appelée. De notre côté, cela ne change rien : le Payment
-> Service encaisse — réellement ou en simulation — puis nous appelle pour créditer la
-> carte. Le jour où l'intégration serait réelle, notre code serait strictement
+> passerelle réelle n'est appelée. De mon côté, cela ne change rien : le Payment
+> Service encaisse — réellement ou en simulation — puis m'appelle pour créditer la
+> carte. Le jour où l'intégration serait réelle, mon code serait strictement
 > identique. »
 
 ### ⚠️ « Vous n'avez pas de frontend Angular. Pourquoi ? »
@@ -258,16 +259,16 @@ marquées ⚠️ sont **les plus piégeuses**.
 > démonstration. Le frontend n'y figure pas — c'est un composant commun à la plateforme,
 > pas un livrable de groupe.
 >
-> Nous avons donc choisi d'investir notre temps sur ce qui est noté, et Swagger UI joue
-> le rôle de console d'administration pour la démonstration. Nos API sont exposées avec
+> J'ai donc choisi d'investir mon temps sur ce qui est noté, et Swagger UI joue
+> le rôle de console d'administration pour la démonstration. Mes API sont exposées avec
 > CORS ouvert et un format de pagination stable, précisément pour qu'un frontend Angular
-> puisse s'y brancher sans que nous modifiions quoi que ce soit. »
+> puisse s'y brancher sans que j'aie à modifier quoi que ce soit. »
 
 ### « Comment le Groupe 2 obtient-il le numéro de carte du passager ? »
 
-> « Nous le générons à la création du passager, au format `IPM` + année + huit chiffres.
+> « Je le génère à la création du passager, au format `IPM` + année + huit chiffres.
 > C'est cette valeur que le Groupe 2 encode dans le QR code ou la carte NFC. Au moment de
-> la validation, il la lit et la transmet au Payment Service, qui nous appelle avec.
+> la validation, il la lit et la transmet au Payment Service, qui m'appelle avec.
 >
 > Le tirage se fait avec `SecureRandom`, pas avec un compteur : un numéro prévisible
 > permettrait de fabriquer le QR code d'un autre passager. »
@@ -277,10 +278,10 @@ marquées ⚠️ sont **les plus piégeuses**.
 > « Pour qu'il s'authentifie sans réutiliser le compte d'une personne : c'est un compte
 > technique, `payment-service@ipm.sn`, tracé comme tel.
 >
-> C'est une limite que nous assumons : ce compte a plus de droits que nécessaire,
+> C'est une limite que j'assume : ce compte a plus de droits que nécessaire,
 > puisqu'il pourrait aussi administrer les utilisateurs. Le raffinement serait un rôle
 > `SERVICE` limité aux seules opérations de crédit et de débit — une quinzaine de minutes
-> de travail que nous avons arbitrées au profit des tests. »
+> de travail que j'ai arbitrées au profit des tests. »
 
 ### « Quels bonus avez-vous traités ? »
 
@@ -290,30 +291,77 @@ marquées ⚠️ sont **les plus piégeuses**.
 > `docker compose up`, avec des sondes de santé et une image finale qui ne contient ni
 > Maven ni les sources, et qui ne tourne pas en root.
 >
-> Nous avons écarté les autres — géolocalisation, WebSocket, application Android — parce
+> J'ai écarté les autres — géolocalisation, WebSocket, application Android — parce
 > qu'ils relèvent surtout du Groupe 2 et qu'ils n'auraient pas tenu dans le temps
 > imparti. »
 
 ---
 
-## 6. Les questions difficiles auxquelles il faut être prêt
+## 6. Le travail en solo
+
+### 🔥 « Vous avez fait tout cela seul ? »
+
+Ne vous en excusez pas, et n'en faites pas non plus un argument pour être noté avec
+indulgence. Énoncez-le simplement, comme un fait qui a déterminé vos choix :
+
+> « Oui. Et c'est précisément ce qui explique la plupart de mes décisions techniques.
+>
+> Étant seul, je ne pouvais pas me permettre de complexité que je n'aurais pas eu le
+> temps de maîtriser. Chaque brique que j'ajoutais, il fallait que je puisse la
+> déboguer seul le jour de la démonstration. C'est pour cela que j'ai écarté le service
+> discovery, le broker de messages et les patterns distribués : pas par facilité, mais
+> parce qu'ils m'auraient coûté du temps sans rien apporter à ce cahier des charges.
+>
+> En contrepartie, j'ai investi ce temps là où il comptait vraiment : la cohérence du
+> solde, les tests, et le contrat d'API pour que les deux autres groupes puissent se
+> brancher sans moi. »
+
+### ⚠️ « Comment avez-vous priorisé, alors ? »
+
+> « J'ai classé les fonctionnalités en trois catégories : ce qui est indispensable pour
+> que la plateforme fonctionne, ce qui est utile mais simplifiable, et ce qui est
+> reportable.
+>
+> Les sept fonctionnalités du cahier des charges sont dans la première catégorie : elles
+> sont toutes livrées. Le portefeuille a reçu le plus de temps, parce que c'est le point
+> où une erreur aurait des conséquences sur les deux autres services. Le CRUD des
+> utilisateurs, lui, est du Spring Boot standard : il a été rapide.
+>
+> J'ai aussi décidé très tôt de **ne pas faire de frontend Angular**, parce qu'il ne
+> figure pas dans la liste des livrables notés. Ce temps est allé aux tests et à la
+> documentation d'intégration. »
+
+### « Qu'est-ce que vous auriez délégué si vous aviez été quatre ? »
+
+> « Le frontend Angular, sans hésiter, et l'API Gateway — deux composants qui manquent
+> aujourd'hui à la plateforme et qui ne dépendent pas du cœur métier. J'aurais aussi
+> confié la rédaction du rapport et de la présentation, ce qui m'aurait laissé le temps
+> de passer le JWT en RS256.
+>
+> En revanche, je n'aurais pas partagé le portefeuille : c'est la partie où la cohérence
+> compte le plus, et la découper entre plusieurs personnes aurait créé plus de risques
+> que de gains. »
+
+---
+
+## 7. Les questions difficiles auxquelles il faut être prêt
 
 ### ⚠️ « Qu'est-ce qui ne marche pas dans votre projet ? »
 
 Ne dites jamais « tout marche ». Répondez :
 
 > « Trois choses. D'abord, la révocation de jeton : un jeton volé reste valable jusqu'à
-> son expiration. Ensuite, si le réseau coupe entre notre débit et l'enregistrement du
+> son expiration. Ensuite, si le réseau coupe entre mon débit et l'enregistrement du
 > trajet côté Groupe 2, le passager est débité sans trajet enregistré — il faudrait une
 > compensation automatique. Enfin, le compte de service du Payment Service a plus de
 > droits que nécessaire.
 >
-> Ce sont trois limites identifiées, pas trois découvertes : nous savions en les prenant
-> ce que nous acceptions. »
+> Ce sont trois limites identifiées, pas trois découvertes : je savais en les prenant
+> ce que j'acceptais. »
 
 ### ⚠️ « Si vous aviez une semaine de plus, que feriez-vous ? »
 
-> « Dans l'ordre : passer le JWT en RS256 pour que nous soyons les seuls à pouvoir
+> « Dans l'ordre : passer le JWT en RS256 pour que mon service soit le seul à pouvoir
 > émettre des jetons ; ajouter un rôle `SERVICE` restreint ; puis un mécanisme de
 > remboursement automatique en cas d'échec côté Transport. Ce sont des améliorations de
 > robustesse — pas de nouvelles fonctionnalités, parce que le cahier des charges est
@@ -323,13 +371,13 @@ Ne dites jamais « tout marche ». Répondez :
 
 > « L'essentiel du temps est allé sur le portefeuille — le débit, la concurrence,
 > l'idempotence — parce que c'est là que se joue la cohérence de toute la plateforme. Le
-> CRUD des utilisateurs, lui, a été rapide : c'est du Spring Boot standard. Nous avons
+> CRUD des utilisateurs, lui, a été rapide : c'est du Spring Boot standard. J'ai
 > délibérément gardé du temps pour les tests et la documentation d'intégration, parce
 > qu'un service qui ne s'intègre pas ne vaut rien, même parfait. »
 
 ### « Qu'avez-vous appris ? »
 
 > « Que sur une architecture microservices, le plus difficile n'est pas le code d'un
-> service : c'est de décider **qui possède quelle donnée**. La question du solde nous a
-> pris une discussion de trente minutes au départ, et elle nous a évité des jours de
-> désynchronisation. »
+> service : c'est de décider **qui possède quelle donnée**. La question du solde m'a
+> pris une demi-heure de réflexion au départ, et elle m'a évité des jours de
+> désynchronisation avec les deux autres groupes. »

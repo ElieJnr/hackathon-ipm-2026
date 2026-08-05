@@ -1,6 +1,6 @@
 # Présentation PowerPoint — plan et contenu des diapositives
 
-**14 diapositives · 10 à 12 minutes de présentation + 8 minutes de démonstration.**
+**15 diapositives · 10 à 12 minutes de présentation + 8 minutes de démonstration.**
 
 Chaque diapositive indique : le titre, ce qui doit figurer **à l'écran** (peu de texte,
 gros caractères), et ce que vous **dites** par-dessus.
@@ -24,12 +24,12 @@ gros caractères), et ce que vous **dites** par-dessus.
             et du portefeuille électronique
 
         Hackathon Académique IPM 2026
-        [Noms des 4 membres du groupe]
+                 [Prénom NOM]
 ```
 
 ---
 
-## Diapositive 2 — Notre mission en une phrase
+## Diapositive 2 — Ma mission en une phrase
 
 **À l'écran**
 > **Le service qui sait qui vous êtes, ce que vous possédez, et combien il vous reste.**
@@ -38,7 +38,7 @@ gros caractères), et ce que vous **dites** par-dessus.
 - Cartes de transport
 - **Le solde** ⭐
 
-**À dire** : « Notre microservice répond à trois questions : qui est le passager, quelle
+**À dire** : « Mon microservice répond à trois questions : qui est le passager, quelle
 carte possède-t-il, et combien d'argent reste-t-il dessus. Cette troisième question est
 la plus importante de la plateforme, et j'y reviendrai. »
 
@@ -57,8 +57,8 @@ la plus importante de la plateforme, et j'y reviendrai. »
 ```
 
 **À dire** : « Une caractéristique importante : le User Service **n'appelle aucun autre
-microservice**. La dépendance est à sens unique, ce sont les autres qui nous appellent.
-C'est ce qui nous a permis de développer et de démontrer sans attendre les autres
+microservice**. La dépendance est à sens unique, ce sont les autres qui m'appellent.
+C'est ce qui m'a permis de développer et de démontrer sans attendre les autres
 groupes. »
 
 ---
@@ -73,12 +73,12 @@ groupes. »
 
   ⚠️  Deux services, un même solde  =  divergence garantie
 
-  NOTRE RÈGLE
-     Le solde vit chez nous, et nulle part ailleurs.
+  MA RÈGLE
+     Le solde vit dans mon service, et nulle part ailleurs.
      Le Payment Service l'appelle, il ne le duplique pas.
 ```
 
-**À dire** : « C'est l'ambiguïté la plus dangereuse du sujet, et nous l'avons tranchée
+**À dire** : « C'est l'ambiguïté la plus dangereuse du sujet, et je l'ai tranchée
 avant d'écrire la première ligne de code. Une source de vérité unique, un seul service
 autorisé à écrire le solde. »
 
@@ -100,7 +100,7 @@ autorisé à écrire le solde. »
 | springdoc-openapi | Swagger |
 | Docker Compose | déploiement |
 
-**À dire** : « Rien d'exotique. Nous nous sommes tenus à la pile imposée et aux
+**À dire** : « Rien d'exotique. Je m'en suis tenu à la pile imposée et aux
 capacités natives de Spring Boot. »
 
 ---
@@ -133,28 +133,28 @@ appliquer deux fois le même paiement. »
 ```
 
 **À dire** : « Le point clé : le secret est partagé. Chaque service vérifie les jetons
-lui-même, sans nous appeler. L'authentification ne crée donc aucune dépendance à
+lui-même, sans m'appeler. L'authentification ne crée donc aucune dépendance à
 l'exécution entre les microservices. »
 
 ---
 
 ## Diapositive 8 — Le scénario complet
 
-**À l'écran** — les 9 étapes du sujet, avec les nôtres surlignées
+**À l'écran** — les 9 étapes du sujet, avec les miennes surlignées
 
 ```
-  1. L'administrateur crée un utilisateur        ← NOUS
-  2. Le système génère une carte virtuelle       ← NOUS
-  3. Recharge via Wave (simulation)              ← NOUS (crédit)
+  1. L'administrateur crée un utilisateur        ← MOI
+  2. Le système génère une carte virtuelle       ← MOI
+  3. Recharge via Wave (simulation)              ← MOI (crédit)
   4. Le passager monte dans le bus
   5. Validation du passager (QR / NFC)              Groupe 2
   6. Transport  ──►  Payment                        Groupes 2-3
-  7. Vérification du solde                       ← NOUS
-  8. Débit du montant                            ← NOUS
+  7. Vérification du solde                       ← MOI
+  8. Débit du montant                            ← MOI
   9. Enregistrement du trajet                       Groupe 2
 ```
 
-**À dire** : « Sur les neuf étapes du scénario, cinq passent par notre service. »
+**À dire** : « Sur les neuf étapes du scénario, cinq passent par mon service. »
 
 ---
 
@@ -186,24 +186,24 @@ empêche le double débit. Et en dernier recours, la base refuse un solde négat
 ```
 
 **À dire** : « Chaque code HTTP correspond à une décision précise du côté du Groupe 2.
-C'est écrit dans le contrat d'API que nous leur avons transmis. »
+C'est écrit dans le contrat d'API que je leur ai transmis. »
 
 ---
 
-## Diapositive 11 — Ce que nous avons volontairement écarté
+## Diapositive 11 — Ce que j'ai volontairement écarté
 
 **À l'écran**
 ```
   ✗  Eureka / Consul      3 services, adresses fixes
-  ✗  Circuit breaker      nous n'appelons personne
+  ✗  Circuit breaker      je n'appelle personne
   ✗  Kafka / RabbitMQ     le débit doit être synchrone
   ✗  Saga / CQRS          une seule écriture compte
   ✗  Refresh token        24 h suffisent à la démonstration
 ```
 
-**À dire** : « Le mot "microservices" pousse à empiler des briques. Notre critère a été
-constant : n'ajouter un composant que s'il résout un problème que nous avons réellement.
-Un *circuit breaker* protège des pannes des services qu'on appelle — nous n'appelons
+**À dire** : « Le mot "microservices" pousse à empiler des briques. Mon critère a été
+constant : n'ajouter un composant que s'il résout un problème que j'ai réellement.
+Un *circuit breaker* protège des pannes des services qu'on appelle — je n'appelle
 personne. »
 
 > 💡 Cette diapositive **désamorce** la question « où est votre service discovery ? ».
@@ -222,7 +222,7 @@ personne. »
                          si le code et le SQL divergent
 ```
 
-**À dire** : « Tout ce que nous montrons est rejouable en vingt secondes. »
+**À dire** : « Tout ce que je montre est rejouable en vingt secondes. »
 
 ---
 
@@ -253,7 +253,7 @@ personne. »
     JWT en RS256  ·  rôle SERVICE restreint  ·  remboursement automatique
 ```
 
-**À dire** : « Nous préférons énoncer nos limites nous-mêmes. Ce sont des choix
+**À dire** : « Je préfère énoncer mes limites moi-même. Ce sont des choix
 conscients, pas des oublis. »
 
 > 💡 Terminer sur cette diapositive **inspire confiance**. Un groupe qui connaît ses
@@ -271,7 +271,7 @@ Enchaîner directement sur [`guide-demonstration.md`](guide-demonstration.md).
 
 | | |
 |---|---|
-| **Répartition** | 4 membres × 3 à 4 diapositives chacun. Répétez les transitions, c'est là qu'on perd le jury. |
+| **Rythme** | Vous présentez seul : ménagez une respiration entre chaque diapositive. Un silence d'une seconde vaut mieux qu'un enchaînement précipité. |
 | **Ne lisez pas** vos diapositives | Le jury lit plus vite que vous. Vous ajoutez le commentaire. |
 | **Chiffres à connaître par cœur** | 3 tables · 11 routes · 51 tests · 2 bonus · 7 fonctionnalités |
 | **Si une question vous échappe** | « Je n'ai pas la réponse précise, mais voici comment je la chercherais… » — bien mieux qu'une improvisation |

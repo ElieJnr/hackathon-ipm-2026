@@ -38,14 +38,14 @@ curl http://localhost:8081/actuator/health
 
 ## Minute 0:00 — 0:45 · Le cadrage
 
-> « Notre groupe a développé le **User Service**, le microservice qui gère les
+> « J'ai développé le **User Service**, le microservice qui gère les
 > utilisateurs, leurs cartes de transport et leur portefeuille électronique.
 >
-> Un point important pour comprendre l'architecture : **c'est notre service qui détient
+> Un point important pour comprendre l'architecture : **c'est mon service qui détient
 > le solde des cartes**. Le cahier des charges attribue le portefeuille au Groupe 1 et
-> les paiements au Groupe 3 — nous avons donc fixé une règle claire dès le départ : le
-> solde vit à un seul endroit, chez nous, et le Payment Service le fait évoluer en
-> appelant nos API. Sans cette règle, deux services auraient stocké le même solde et
+> les paiements au Groupe 3 — j'ai donc fixé une règle claire dès le départ : le
+> solde vit à un seul endroit, dans mon service, et le Payment Service le fait évoluer en
+> appelant mes API. Sans cette règle, deux services auraient stocké le même solde et
 > ils auraient divergé. »
 
 **À l'écran** : le schéma d'architecture de la présentation.
@@ -59,7 +59,7 @@ curl http://localhost:8081/actuator/health
 > « Toute la plateforme démarre avec une seule commande : `docker compose up`. La base
 > PostgreSQL et le microservice montent ensemble, avec une sonde de santé sur chacun.
 >
-> Voici la documentation de nos API, générée automatiquement par OpenAPI. Onze routes,
+> Voici la documentation de mes API, générée automatiquement par OpenAPI. Onze routes,
 > réparties en quatre groupes : authentification, utilisateurs, cartes et portefeuille,
 > et le tableau de bord. »
 
@@ -80,7 +80,7 @@ Copier le `token`, cliquer sur **Authorize**, coller.
 > « Je me connecte en administrateur. Le service me renvoie un jeton JWT valable
 > 24 heures. Ce jeton est signé avec un secret **partagé par les trois microservices** :
 > le Transport Service et le Payment Service peuvent le vérifier eux-mêmes, sans jamais
-> nous appeler. C'est ce qui fait qu'il n'y a aucune dépendance à l'exécution entre nos
+> m'appeler. C'est ce qui fait qu'il n'y a aucune dépendance à l'exécution entre les trois
 > services pour l'authentification. »
 
 **Faire** : `POST /api/users`
@@ -97,7 +97,7 @@ Copier le `token`, cliquer sur **Authorize**, coller.
 
 > « L'administrateur crée un utilisateur — c'est l'étape 1 du scénario. Et vous voyez
 > que la réponse contient déjà **une carte de transport** avec un solde de zéro : c'est
-> l'étape 2. Nous avons fusionné les deux dans un seul appel, dans une seule transaction.
+> l'étape 2. J'ai fusionné les deux dans un seul appel, dans une seule transaction.
 > Un passager ne peut donc pas exister sans son moyen de paiement. »
 
 **À montrer du doigt** : le champ `card.cardNumber` et `card.balance: 0`.
@@ -119,7 +119,7 @@ Copier le `token`, cliquer sur **Authorize**, coller.
 
 > « Le passager recharge son portefeuille via Wave. Le paiement Wave est simulé — le
 > cahier des charges le prévoit explicitement. C'est le Payment Service qui appelle
-> cette route après avoir encaissé, et nous appliquons le mouvement sur le solde.
+> cette route après avoir encaissé, et j'applique le mouvement sur le solde.
 >
 > Le solde passe à 5 000 francs, et la réponse le renvoie immédiatement pour que le
 > Payment Service n'ait pas besoin d'un second appel. »
@@ -133,7 +133,7 @@ Copier le `token`, cliquer sur **Authorize**, coller.
 > « Maintenant, je vais faire quelque chose d'inhabituel dans une démonstration : je
 > rejoue exactement le même appel.
 >
-> Imaginez : le réseau du bus est instable, le Payment Service n'a pas reçu notre
+> Imaginez : le réseau du bus est instable, le Payment Service n'a pas reçu ma
 > réponse, il réessaie. Que se passe-t-il ? »
 
 **Laisser une seconde, puis montrer la réponse.**
@@ -158,8 +158,8 @@ Copier le `token`, cliquer sur **Authorize**, coller.
 > « Le passager monte dans le bus et présente sa carte. Le Transport Service le valide
 > et demande le paiement au Payment Service, qui appelle cette route.
 >
-> Nous vérifions dans l'ordre : la carte existe, elle est active, le solde suffit. Puis
-> nous débitons et nous écrivons le mouvement dans l'historique. Solde : 3 000 francs. »
+> Je vérifie dans l'ordre : la carte existe, elle est active, le solde suffit. Puis
+> je débite et j'écris le mouvement dans l'historique. Solde : 3 000 francs. »
 
 **Faire** : `GET /api/cards/{cardNumber}/transactions`
 
@@ -183,11 +183,11 @@ Copier le `token`, cliquer sur **Authorize**, coller.
    > « Carte inconnue. »
 
 3. Débit sur `IPM202600000003` → **409**
-   > « Cette carte est bloquée — perte, vol ou fraude. Nous l'avons mise volontairement
+   > « Cette carte est bloquée — perte, vol ou fraude. Je l'ai mise volontairement
    > dans le jeu de données pour pouvoir vous le montrer. »
 
 > « Chaque code HTTP correspond à une décision précise côté Transport Service, et tous
-> sont documentés dans le contrat que nous avons transmis aux deux autres groupes. »
+> sont documentés dans le contrat que j'ai transmis aux deux autres groupes. »
 
 ---
 
@@ -213,17 +213,17 @@ passager (`moussa.diop@ipm.sn` / `Passer123!`), puis :
 **Faire** : lancer `./user-service/tests-api.sh` dans le terminal.
 
 > « Pour finir : tout ce que je viens de vous montrer est automatisé. Ce script rejoue
-> le scénario complet et vérifie 31 codes HTTP, cas d'erreur compris. Nous avons en plus
+> le scénario complet et vérifie 31 codes HTTP, cas d'erreur compris. J'ai en plus
 > 20 tests JUnit qui tournent sur une base de test dédiée.
 >
-> Ce qui nous permet de dire que le service est **stable** : nous pouvons le vérifier en
+> C'est ce qui me permet de dire que le service est **stable** : je peux le vérifier en
 > vingt secondes, à tout moment. »
 
 **Laisser le résultat vert à l'écran pendant la conclusion.**
 
 > « En résumé : sept fonctionnalités du cahier des charges livrées, deux bonus — le
 > tableau de bord statistique et le déploiement Docker — et un contrat d'API documenté
-> pour que les Groupes 2 et 3 se branchent sans nous poser de question. »
+> pour que les Groupes 2 et 3 se branchent sans me poser de question. »
 
 ---
 
