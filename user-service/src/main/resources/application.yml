@@ -1,0 +1,62 @@
+# =====================================================================
+# User Service - Groupe 1 - Hackathon Academique IPM 2026
+# =====================================================================
+server:
+  port: 8081
+
+spring:
+  application:
+    name: user-service
+
+  # Les valeurs par defaut visent le PostgreSQL lance par docker-compose
+  # (port 5433). Elles sont surchargeables par variables d'environnement
+  # SPRING_DATASOURCE_URL / _USERNAME / _PASSWORD.
+  datasource:
+    url: jdbc:postgresql://localhost:5433/ipm_transport
+    username: ipm
+    password: ipm2026
+
+  jpa:
+    hibernate:
+      # Le schema est cree et fait evoluer par Flyway, jamais par Hibernate.
+      # 'validate' garantit que les entites Java et les tables SQL restent
+      # rigoureusement alignees : le service refuse de demarrer sinon.
+      ddl-auto: validate
+    properties:
+      hibernate:
+        default_schema: user_service
+    open-in-view: false
+    show-sql: false
+
+  flyway:
+    enabled: true
+    schemas: user_service
+    default-schema: user_service
+    locations: classpath:db/migration
+
+# Parametres propres a la plateforme IPM
+ipm:
+  jwt:
+    # Secret PARTAGE par les trois microservices : chacun valide les jetons
+    # localement, sans appeler le User Service.
+    secret: ${IPM_JWT_SECRET:ipm-hackathon-2026-secret-partage-entre-les-trois-microservices}
+    issuer: ipm-2026
+    expiration-hours: 24
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: method
+    tags-sorter: alpha
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+logging:
+  level:
+    sn.ipm.userservice: INFO

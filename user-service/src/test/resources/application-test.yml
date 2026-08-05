@@ -1,0 +1,34 @@
+# =====================================================================
+# Configuration dediee aux tests automatises.
+# Les tests tournent sur une base separee (ipm_transport_test) afin de
+# ne jamais detruire les donnees de demonstration.
+# =====================================================================
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5433/ipm_transport_test
+    username: ipm
+    password: ipm2026
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        default_schema: user_service
+
+  flyway:
+    enabled: true
+    schemas: user_service
+    default-schema: user_service
+    # Chaque execution repart d'une base vierge : les tests sont reproductibles.
+    clean-disabled: false
+
+ipm:
+  jwt:
+    secret: secret-de-test-uniquement-pour-les-tests-automatises-ipm-2026
+    issuer: ipm-2026
+    expiration-hours: 1
+
+logging:
+  level:
+    sn.ipm.userservice: WARN

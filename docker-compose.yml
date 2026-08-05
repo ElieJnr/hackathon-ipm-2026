@@ -1,0 +1,57 @@
+# =====================================================================
+# Hackathon Academique IPM 2026 - Plateforme de transport intelligent
+# =====================================================================
+# Demarrage de l'infrastructure complete en une commande :
+#
+#   docker compose up -d           -> PostgreSQL + User Service
+#   docker compose up -d postgres  -> PostgreSQL seul (mode developpement)
+#
+# Le port 5433 est expose volontairement : un PostgreSQL local ecoute
+# deja sur le port 5432 du poste de developpement.
+# =====================================================================
+
+services:
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: ipm-postgres
+    environment:
+      POSTGRES_DB: ipm_transport
+      POSTGRES_USER: ipm
+      POSTGRES_PASSWORD: ipm2026
+    ports:
+      - "5433:5432"
+    volumes:
+      - ipm-pgdata:/var/lib/postgresql/data
+      - ./docker/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ipm -d ipm_transport"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  user-service:
+    build:
+      context: ./user-service
+    container_name: ipm-user-service
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      # Depuis un conteneur, la base est joignable par son nom de service
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/ipm_transport
+      SPRING_DATASOURCE_USERNAME: ipm
+      SPRING_DATASOURCE_PASSWORD: ipm2026
+      # Secret JWT partage par les trois microservices
+      IPM_JWT_SECRET: ${IPM_JWT_SECRET:-ipm-hackathon-2026-secret-partage-entre-les-trois-microservices}
+    ports:
+      - "8081:8081"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O - http://localhost:8081/actuator/health | grep -q UP"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 40s
+
+volumes:
+  ipm-pgdata:

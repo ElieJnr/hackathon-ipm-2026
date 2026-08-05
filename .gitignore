@@ -1,0 +1,23 @@
+# Build Maven
+target/
+!.mvn/wrapper/maven-wrapper.properties
+
+# Environnements de developpement
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.classpath
+.project
+.settings/
+.apt_generated/
+.factorypath
+
+# Systeme
+.DS_Store
+Thumbs.db
+
+# Journaux et fichiers temporaires
+*.log
+*.tmp

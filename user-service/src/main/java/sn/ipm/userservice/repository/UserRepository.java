@@ -1,0 +1,18 @@
+package sn.ipm.userservice.repository;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import sn.ipm.userservice.domain.Role;
+import sn.ipm.userservice.domain.User;
+
+import java.util.Optional;
+
+public interface UserRepository extends JpaRepository<User, Long> {
+
+    Optional<User> findByEmail(String email);
+
+    boolean existsByEmail(String email);
+
+    long countByRole(Role role);
+
+    long countByActiveTrue();
+}
