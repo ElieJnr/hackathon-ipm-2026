@@ -24,7 +24,7 @@ gros caractères), et ce que vous **dites** par-dessus.
             et du portefeuille électronique
 
         Hackathon Académique IPM 2026
-                 [Prénom NOM]
+             Elie Jean A.M.K Malo
 ```
 
 ---
