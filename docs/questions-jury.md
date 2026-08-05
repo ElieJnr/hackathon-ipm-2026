@@ -119,6 +119,32 @@ marquées ⚠️ sont **les plus piégeuses**.
 > **découvrir quelles adresses sont enregistrées** sur la plateforme, en les essayant
 > une par une. Je renvoie donc exactement le même message dans les deux cas. »
 
+### ⚠️ « Vous avez des mots de passe en clair dans votre dépôt GitHub. »
+
+C'est vrai, et il faut l'assumer sans hésiter — d'autant qu'un scanner automatique
+(GitGuardian) l'a effectivement signalé dès la publication du dépôt.
+
+> « Oui, et c'est volontaire. Ce sont les identifiants du jeu de données de
+> démonstration : ils n'existent que dans une base PostgreSQL locale, recréée de zéro à
+> chaque démarrage, et qui n'est accessible depuis aucun réseau. Aucun de ces comptes ne
+> correspond à une personne réelle. S'ils n'étaient pas dans le dépôt, ni vous ni les
+> autres groupes ne pourriez tester les API.
+>
+> La vraie question, c'est : est-ce que les paramètres qui seraient sensibles en
+> production sont, eux, externalisés ? Et la réponse est oui. Le secret JWT et le mot de
+> passe de la base se surchargent par les variables d'environnement `IPM_JWT_SECRET` et
+> `SPRING_DATASOURCE_PASSWORD` ; ce qui figure dans le code n'est qu'une valeur par
+> défaut de développement. En production, ces variables seraient injectées par
+> l'orchestrateur, et jamais versionnées.
+>
+> J'ai d'ailleurs reçu l'alerte du scanner, je l'ai analysée, et je l'ai classée en faux
+> positif après avoir vérifié qu'aucune clé ni aucun fichier d'identifiants réel n'avait
+> été publié. »
+
+> 💡 Cette réponse vous sert deux fois : elle règle la question, et elle montre que vous
+> savez distinguer un secret réel d'une donnée de test — une distinction que beaucoup de
+> développeurs confondent.
+
 ### « Un passager peut-il consulter la carte d'un autre ? »
 
 > « Non, et je le teste. Le contrôle ne porte pas seulement sur le rôle mais sur la

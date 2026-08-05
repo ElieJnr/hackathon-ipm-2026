@@ -82,6 +82,17 @@ curl http://localhost:8081/actuator/health      # {"status":"UP"}
 
 ## 3. Comptes de démonstration
 
+> ⚠️ **Ces identifiants sont fictifs et publics à dessein.** Ils n'existent que dans la
+> base PostgreSQL locale du projet, recréée de zéro à chaque `docker compose down -v`.
+> Aucun de ces comptes ne correspond à une personne ni à un système réel, et aucun
+> n'est accessible depuis Internet. Ils figurent dans ce dépôt parce que le jury et les
+> autres groupes doivent pouvoir se connecter pour tester les API.
+>
+> Les seuls paramètres qui seraient sensibles en production — le secret JWT et le mot de
+> passe de la base — sont déjà externalisés en variables d'environnement
+> (`IPM_JWT_SECRET`, `SPRING_DATASOURCE_PASSWORD`) : les valeurs présentes dans le code
+> ne sont que des valeurs par défaut de développement.
+
 Créés automatiquement par le script SQL `V2__jeu_de_donnees_demonstration.sql`.
 
 | Adresse | Mot de passe | Rôle | Carte |
